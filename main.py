@@ -32,13 +32,42 @@ import os
 # The entry. "Exactly" is load-bearing: it proves the GPS can place you
 # perfectly, which is what makes the refusal a betrayal instead of a
 # failure. The trailing newline is part of the written file.
-LINE = "I know exactly where you are. I am not telling you.\n"
+ENTRY_TEXT = "I know exactly where you are. I am not telling you."
+
+
+def build_output() -> str:
+    """Assemble the entry text exactly as it must be written.
+
+    The joke lives in the wording, so construction is kept in one place:
+    the bare sentence plus the single trailing newline the file carries.
+    Nothing here reads the clock, the network, or the environment, so the
+    result is identical on every run.
+    """
+    return ENTRY_TEXT + "\n"
+
+
+def validate(text: str) -> None:
+    """Check the entry against the competition's gate before it is written.
+
+    The gate is 1-200 characters, a single line, and not whitespace-only.
+    Anything failing it is a bug in this file, not a runtime condition,
+    so a failure raises instead of writing a bad entry.
+    """
+    body = text[:-1] if text.endswith("\n") else text
+    if not 1 <= len(body) <= 200:
+        raise ValueError(f"entry must be 1-200 characters, got {len(body)}")
+    if "\n" in body or "\r" in body:
+        raise ValueError("entry must be a single line")
+    if not body.strip():
+        raise ValueError("entry must not be whitespace-only")
 
 
 def main() -> None:
+    text = build_output()
+    validate(text)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as f:
-        f.write(LINE)
+        f.write(text)
 
 
 if __name__ == "__main__":
